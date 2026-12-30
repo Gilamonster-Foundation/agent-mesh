@@ -82,7 +82,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-bus"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-discovery",
  "agent-mesh-protocol",
@@ -109,7 +109,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-cli"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "age",
  "agent-mesh-bus",
@@ -148,7 +148,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-discovery"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-protocol",
  "anyhow",
@@ -168,7 +168,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-flock"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-protocol",
  "content-addressable",
@@ -177,7 +177,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-flock-server"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-flock",
  "agent-mesh-protocol",
@@ -197,7 +197,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-flock-session"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-flock",
  "agent-mesh-flock-server",
@@ -217,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-protocol"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "blake3",
  "content-addressable",
@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-py"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-bus",
  "agent-mesh-discovery",
@@ -251,7 +251,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-ratchet"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-protocol",
  "ed25519-dalek 2.2.0",
@@ -263,7 +263,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-transport"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-discovery",
  "agent-mesh-protocol",
@@ -288,7 +288,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-transport-ssh"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-bus",
  "agent-mesh-protocol",
@@ -307,7 +307,7 @@ dependencies = [
 
 [[package]]
 name = "agent-mesh-tui"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-flock",
  "agent-mesh-flock-server",
@@ -774,9 +774,9 @@ dependencies = [
 
 [[package]]
 name = "chacha20"
-version = "0.10.0"
+version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6f8d983286843e49675a4b7a2d174efe136dc93a18d69130dd18198a6c167601"
+checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.0",
@@ -1541,7 +1541,7 @@ checksum = "da0e4dd2a88388a1f4ccc7c9ce104604dab68d9f408dc34cd45823d5a9069095"
 dependencies = [
  "futures-core",
  "futures-sink",
- "spin 0.9.8",
+ "spin 0.9.9",
 ]
 
 [[package]]
@@ -1596,7 +1596,7 @@ dependencies = [
  "diatomic-waker",
  "futures-core",
  "pin-project-lite",
- "spin 0.10.0",
+ "spin 0.10.1",
 ]
 
 [[package]]
@@ -3430,9 +3430,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkcs8"
@@ -3859,7 +3859,7 @@ version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2e8e8bcc7961af1fdac401278c6a831614941f6164ee3bf4ce61b7edb162207"
 dependencies = [
- "chacha20 0.10.0",
+ "chacha20 0.10.2",
  "getrandom 0.4.2",
  "rand_core 0.10.1",
 ]
@@ -4673,18 +4673,18 @@ dependencies = [
 
 [[package]]
 name = "spin"
-version = "0.9.8"
+version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6980e8d7511241f8acf4aebddbb1ff938df5eebe98691418c4468d0b72a96a67"
+checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 dependencies = [
  "lock_api",
 ]
 
 [[package]]
 name = "spin"
-version = "0.10.0"
+version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5fe4ccb98d9c292d56fec89a5e07da7fc4cf0dc11e156b41793132775d3e591"
+checksum = "023a211cb3138dbc438680b32560ad89f699977624c9f8dbb95a47d5b4c07dd3"
 
 [[package]]
 name = "spki"
@@ -4900,7 +4900,7 @@ checksum = "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683"
 
 [[package]]
 name = "tests-common"
-version = "0.8.3"
+version = "0.8.4"
 dependencies = [
  "agent-mesh-protocol",
  "tempfile",

@@ -12,6 +12,8 @@ Key types:
 - `AgentKey` / `CertChain` — short-lived per-process sub-key, certified by a `UserKey`;
   `AgentKey::issue_derived` derives a stable agent identity from the root and a
   name, without persisting the agent key
+- `RevocationGuard` — checks peer certificate chains against the local revocation
+  log. On Windows, use 0.8.4 or later for `RevocationGuard::open`.
 - `GitHubBinding` — cross-signature linking a `UserKey` to the ed25519 SSH key GitHub already knows
 - `SignedEnvelope` — the wire format for every mesh message
 - `Fingerprint` — short BLAKE3 identifier for keys and content

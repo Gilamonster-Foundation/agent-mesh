@@ -8,7 +8,7 @@
   *No broker. No scp'd tokens. No centralized configuration.*
 
   [![CI](https://github.com/Gilamonster-Foundation/agent-mesh/actions/workflows/ci.yml/badge.svg)](https://github.com/Gilamonster-Foundation/agent-mesh/actions/workflows/ci.yml)
-  [![PyPI](https://img.shields.io/pypi/v/agent-mesh.svg)](https://pypi.org/project/agent-mesh/)
+  [![PyPI](https://img.shields.io/pypi/v/newt-agent-mesh.svg)](https://pypi.org/project/newt-agent-mesh/)
   [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 </div>
 
@@ -31,7 +31,7 @@ Libraries:
 - `agent-mesh-transport` — authenticated QUIC transport via iroh.
 - `agent-mesh-transport-ssh` — AgentKey-authenticated sessions over OpenSSH.
 - `agent-mesh-bus` — high-level pub/sub + request/reply.
-- `agent-mesh-py` — Python bindings (PyPI package `agent-mesh`).
+- `agent-mesh-py` — Python bindings (PyPI package `newt-agent-mesh`).
 
 License: Apache-2.0.
 
