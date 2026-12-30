@@ -179,14 +179,12 @@ fn the_root_swapped_for_a_link_after_it_is_open_still_reads_the_opened_directory
 fn a_fifo_is_not_opened_for_reading_and_a_huge_file_is_not_hashed() {
     let w = world();
     let fifo = w.root.join("pipe");
-    rustix::fs::mknodat(
-        rustix::fs::CWD,
-        &fifo,
-        rustix::fs::FileType::Fifo,
-        rustix::fs::Mode::from_raw_mode(0o600),
-        0,
-    )
-    .unwrap();
+    assert!(std::process::Command::new("mkfifo")
+        .args(["-m", "600"])
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
     // a blocking open would hang here: the test finishing is the proof
     assert_eq!(
         unavailable(&check(&w.roots, &cite("work", "pipe", b"x"))),

@@ -43,7 +43,7 @@ lint:
     cargo clippy --workspace --all-targets -- -D warnings
 
 # fmt-check, lint, and test — the local equivalent of CI.
-# PIPELINE PARITY: must match .github/workflows/ci.yml.
+# PIPELINE PARITY: includes the guard tests CI also runs on native Windows.
 check:
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings

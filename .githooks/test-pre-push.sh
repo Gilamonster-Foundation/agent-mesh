@@ -13,7 +13,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --local "$here" "$tmp/r" || exit 1
 cd "$tmp/r" || exit 1
-[ "$(git rev-parse --show-toplevel)" = "$tmp/r" ] || { echo "not in the scratch clone"; exit 1; }
+# macOS mktemp can report /var where Git resolves the same directory under /private.
+[ "$(git rev-parse --show-toplevel)" -ef "$tmp/r" ] || { echo "not in the scratch clone"; exit 1; }
 git init -q --bare "$tmp/o.git"
 git remote set-url origin "$tmp/o.git"
 git checkout -q -b work
@@ -27,12 +28,11 @@ commit() { # commit <file> : append a line, commit, print sha
     mkdir -p "$(dirname "$1")" && echo "// t" >>"$1" && git add "$1" && git commit -qm "t $1" && git rev-parse HEAD
 }
 out="" rc=0
-run() { # run <ref lines...>; env in $ENVV. Sets out, rc.
-    # shellcheck disable=SC2086 # ENVV is a list of VAR=value words
-    out=$(printf '%s\n' "$@" | env PREPUSH_PLAN_ONLY=1 $ENVV "$bash" "$hook" origin 2>&1)
+run() { # run <ref lines...>. Sets out, rc.
+    out=$(printf '%s\n' "$@" | env PREPUSH_PLAN_ONLY=1 PATH="$hook_path" "$bash" "$hook" origin 2>&1)
     rc=$?
 }
-ENVV=""
+hook_path=$PATH
 fail=0
 check() { # check <name> <ok-condition-result>
     if [ "$2" = 0 ]; then echo "ok   $1"; else echo "FAIL $1: rc=$rc out='$out'"; fail=1; fi
@@ -87,23 +87,24 @@ run "refs/heads/new $leaf refs/heads/new $ZERO"
 plan_is full "no merge-base for a new branch -> whole tree"
 git remote set-url origin "$tmp/o.git" && git fetch -q origin
 
-mkdir "$tmp/fake"
+# Include a space so splitting a PATH assignment fails the test on every OS.
+mkdir "$tmp/fake tools"
 real=$(command -v cargo)
 # shellcheck disable=SC2016 # the script body expands later
-printf '#!/bin/sh\n[ "$1" = metadata ] && exit 37\nexec "%s" "$@"\n' "$real" >"$tmp/fake/cargo"
-chmod +x "$tmp/fake/cargo"
-ENVV="PATH=$tmp/fake:$PATH"
+printf '#!/bin/sh\n[ "$1" = metadata ] && exit 37\nexec "%s" "$@"\n' "$real" >"$tmp/fake tools/cargo"
+chmod +x "$tmp/fake tools/cargo"
+hook_path="$tmp/fake tools:$PATH"
 run "refs/heads/w $leaf refs/heads/w $lock"
 plan_is full "cargo metadata failing -> whole tree"
 
 mkdir "$tmp/nojq"
 for t in git cargo grep sort; do ln -s "$(command -v $t)" "$tmp/nojq/$t"; done
-ENVV="PATH=$tmp/nojq"
+hook_path="$tmp/nojq"
 run "refs/heads/w $leaf refs/heads/w $lock"
 plan_is full "jq missing -> whole tree"
 grep -q "'jq' not found" <<<"$out"
 check "jq missing is explained" $?
-ENVV=""
+hook_path=$PATH
 
 at "$leaf"
 run "refs/heads/w $flock refs/heads/w $docs"

@@ -6,7 +6,7 @@ name: CI
 #
 # CRAFT-14: this pipeline is the authoritative full gate. The pre-push hook
 # pre-flights only the changed scope (fmt, clippy, tests for the owning
-# crates and their dependents). The coverage floor and the macOS job below
+# crates and their dependents). The coverage floor and native platform jobs
 # are CI-only; the hook does not run them.
 
 on:
@@ -89,6 +89,17 @@ jobs:
       # step 9d). macOS ships sshd at /usr/sbin/sshd.
       - name: cargo test (flock attach over ssh)
         run: cargo test -p agent-mesh-cli --test flock_bridge_ssh --locked
+
+  # File::lock uses the native OS API. A handle that works with flock on
+  # Unix can still fail on Windows. Run the disk-backed guard tests there.
+  test-windows-guard:
+    name: Revocation guard (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p agent-mesh-protocol --locked --lib guard::tests
 
   coverage:
     name: Workspace coverage (cargo-llvm-cov)

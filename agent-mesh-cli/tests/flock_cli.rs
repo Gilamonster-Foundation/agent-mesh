@@ -317,32 +317,45 @@ fn run_never_starts_the_command_for_a_session_of_another_flock() {
     assert!(!marker.exists(), "the command must not have run");
 }
 
-#[test]
-fn a_wait_that_fails_after_the_command_started_leaves_the_job_open() {
-    // SIGCHLD ignored in the parent makes wait() fail with ECHILD although
-    // the command started and finished: its outcome is unknown, not 127
+#[tokio::test]
+async fn a_wait_that_fails_after_the_command_started_leaves_the_job_open() -> anyhow::Result<()> {
+    const CHILD: &str = "AMESH_TEST_WAIT_FAILURE";
+    if std::env::var_os(CHILD).is_some() {
+        use clap::Parser;
+        // macOS resets ignored SIGCHLD on exec. Install it after exec in
+        // the isolated test process that actually dispatches the command.
+        // SAFETY: no handler runs, and this process runs only this test.
+        let old = unsafe { libc::signal(libc::SIGCHLD, libc::SIG_IGN) };
+        assert_ne!(old, libc::SIG_ERR);
+        return agent_mesh_cli::dispatch(agent_mesh_cli::Cli::parse_from([
+            "amesh",
+            "--home",
+            ".",
+            "flock",
+            "run",
+            "--lane",
+            "l1",
+            "--",
+            "sh",
+            "-c",
+            "touch ran; exit 3",
+        ]))
+        .await;
+    }
     let f = flock();
     let (shep, h1) = (f.session("shep"), f.session("h1"));
     f.emit(&shep, &["brief", "--to", "h1", "--lane", "l1"]);
     let marker = f.home.path().join("ran");
-    // perl is on every host these tests run on; its IGNORE survives exec
-    let o = std::process::Command::new("perl")
+    let o = std::process::Command::new(std::env::current_exe()?)
         .args([
-            "-e",
-            r#"$SIG{CHLD} = "IGNORE"; exec @ARGV or die "exec: $!""#,
+            "--exact",
+            "a_wait_that_fails_after_the_command_started_leaves_the_job_open",
+            "--nocapture",
         ])
-        .arg(assert_cmd::cargo::cargo_bin("amesh"))
-        .arg("--home")
-        .arg(f.home.path())
-        .args(["flock", "run", "--dir"])
-        .arg(&f.dir)
-        .arg("--session")
-        .arg(&h1.sock)
-        .args(["--lane", "l1", "--", "sh", "-c"])
-        .arg(format!("touch {}; exit 3", marker.display()))
-        .env_remove("AMESH_FLOCK_SESSION")
-        .output()
-        .unwrap();
+        .current_dir(f.home.path())
+        .env(CHILD, "1")
+        .env("AMESH_FLOCK_SESSION", &h1.sock)
+        .output()?;
     assert!(marker.exists(), "the command did start");
     assert!(!o.status.success());
     let why = String::from_utf8_lossy(&o.stderr);
@@ -353,4 +366,5 @@ fn a_wait_that_fails_after_the_command_started_leaves_the_job_open() {
         "no outcome may be invented:\n{log}"
     );
     assert!(f.ok(&shep, &["status"]).contains("job open"));
+    Ok(())
 }
