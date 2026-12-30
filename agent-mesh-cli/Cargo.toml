@@ -50,6 +50,9 @@ agent-mesh-flock-session = { workspace = true, features = ["emit"] }
 # nothing in the binary names it.
 test-ui = []
 
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 agent-mesh-cli = { path = ".", features = ["test-ui"] }
 tempfile.workspace = true

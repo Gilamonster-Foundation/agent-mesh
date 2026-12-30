@@ -170,12 +170,7 @@ impl RevocationGuard {
     /// cannot interleave a read of `Seen` with another's write of it. `Seen`
     /// is only ever written with a head that strictly extends the one on disk.
     fn load(&self, file: &LogFile) -> Result<(RevocationState, Vec<u8>)> {
-        let _lock = fs::File::options()
-            .create(true)
-            .append(true)
-            .open(&file.lock)
-            .and_then(|f| f.lock().map(|()| f))
-            .map_err(|e| unavailable("lock seen record", &e))?;
+        let _lock = lock_seen(&file.lock).map_err(|e| unavailable("lock seen record", &e))?;
         // read inside the lock: the bytes verified are the bytes cached
         let bytes = fs::read(&file.log).map_err(|e| unavailable("read revocation log", &e))?;
         let log: RevocationLog =
@@ -205,6 +200,18 @@ impl RevocationGuard {
         }
         Ok((state, bytes))
     }
+}
+
+/// Keep the file open for the whole transaction. Windows requires read
+/// access to lock a file opened for append.
+fn lock_seen(path: &Path) -> io::Result<fs::File> {
+    let file = fs::File::options()
+        .create(true)
+        .read(true)
+        .append(true)
+        .open(path)?;
+    file.lock()?;
+    Ok(file)
 }
 
 /// Whether the persisted `Seen` is exactly the one `state` produced. The
@@ -475,12 +482,7 @@ mod tests {
     fn opening_waits_for_the_seen_lock() {
         let f = Fixture::new();
         f.open().unwrap();
-        let lock = fs::File::options()
-            .create(true)
-            .append(true)
-            .open(f.path().with_extension("seen.lock"))
-            .unwrap();
-        lock.lock().unwrap();
+        let lock = lock_seen(&f.path().with_extension("seen.lock")).unwrap();
         let (path, fp) = (f.path(), f.user.fingerprint());
         let opened = std::thread::spawn(move || RevocationGuard::open(path, fp).is_ok());
         std::thread::sleep(std::time::Duration::from_millis(300));

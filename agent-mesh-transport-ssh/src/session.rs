@@ -2675,7 +2675,7 @@ mod tests {
         )
         .await;
         {
-            let mut operation = Box::pin(alice_session.send_envelope(&large));
+            let mut operation = std::pin::pin!(alice_session.send_envelope(&large));
             poll_once_pending(operation.as_mut()).await;
         }
         assert!(alice_session.send_poisoned);
@@ -2704,7 +2704,7 @@ mod tests {
         let (_alice_reader, mut alice_writer) = alice_session.into_split();
         let (mut bob_reader, _bob_writer) = bob_session.into_split();
         {
-            let mut operation = Box::pin(alice_writer.send_envelope(&large));
+            let mut operation = std::pin::pin!(alice_writer.send_envelope(&large));
             poll_once_pending(operation.as_mut()).await;
         }
         assert!(alice_writer.poisoned);
@@ -2752,7 +2752,7 @@ mod tests {
             .await
             .expect("write partial record");
         {
-            let mut operation = Box::pin(bob_session.recv_envelope());
+            let mut operation = std::pin::pin!(bob_session.recv_envelope());
             poll_once_pending(operation.as_mut()).await;
         }
         assert!(bob_session.receive_poisoned);
@@ -2786,7 +2786,7 @@ mod tests {
             .await
             .expect("write partial split record");
         {
-            let mut operation = Box::pin(bob_reader.recv_envelope());
+            let mut operation = std::pin::pin!(bob_reader.recv_envelope());
             poll_once_pending(operation.as_mut()).await;
         }
         assert!(bob_reader.poisoned);

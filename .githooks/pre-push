@@ -22,11 +22,11 @@
 # at a time; otherwise the hook refuses and says what to do.
 #
 # Whole-tree checks stay CI-only: coverage (`just cov-ci`, the 75% floor) and
-# the macOS job. `just check` is the full local gate for humans.
+# the native macOS and Windows jobs. `just check` is the full local gate.
 #
 # PIPELINE PARITY: This hook mirrors the lint and test jobs of
 # .github/workflows/ci.yml (scoped) and the `check` recipe in justfile;
-# coverage and the macOS job are CI-only. .github/workflows/release.yml
+# coverage and the native platform jobs are CI-only. .github/workflows/release.yml
 # (tag-only: wheels, PyPI, the crates.io chain) is CI-only too; it runs no
 # check this hook could mirror. When editing this hook, audit the
 # workflows + justfile in the same PR. Scope logic: .githooks/test-pre-push.sh.
